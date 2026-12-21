@@ -57,3 +57,17 @@ Country outlines: Natural Earth 1:10m Admin-0 (public domain) via martynafford/n
 | RUS | Russia | This is the biggest country in the whole world! It stretches across Europe and Asia, and winters there are very, very cold. | Capital: Moscow. It is so wide that it has eleven time zones. |
 | AUS | Australia | This country is also a whole continent, down under! Kangaroos and koalas live here, and the Sydney Opera House looks like sails. | Capital: Canberra. There are more kangaroos than people here. |
 | NZL | New Zealand | These two big islands are near Australia. Kiwis, the little birds that cannot fly, live here, and so do lots and lots of sheep. | Capital: Wellington. It was the first country where women could vote. |
+## Adding more countries
+
+The game ships with 30 countries, but the pool can grow. To add one:
+
+1. **Get the outline.** Download Natural Earth 1:10m Admin-0 countries (public domain) from naturalearthdata.com, or the GeoJSON mirror at github.com/martynafford/natural-earth-geojson (`10m/cultural/ne_10m_admin_0_countries.json`). Pick the feature by its ISO A3 code (e.g. `PRT` for Portugal).
+2. **Simplify the geometry.** Run Douglas-Peucker simplification tuned to the country's span: small countries need a tiny tolerance so the shape stays recognizable, huge ones (Canada, Russia) need a bigger tolerance plus a point cap so the file stays light. Drop tiny offshore islets that read as speckle, but keep signature islands (Tasmania, Corsica). Watch the antimeridian: countries crossing ±180° longitude (Russia, Fiji, USA/Alaska) need coordinates shifted so the polygon doesn't smear across the map.
+3. **Generate the three SVG paths** the game stores per country, in the same coordinate style as the existing entries in `index.html`:
+   - `outline` — the big mystery shape, fitted to its viewBox
+   - `world` — the country placed on the world-map projection (for the glow highlight)
+   - the world-map land path also needs the new country included if it isn't already drawn there
+   Copy the path encoding/compression approach used by the existing 30 entries rather than inventing a new format.
+4. **Add the data entry** to the countries array in `index.html`: `code` (ISO A3), `name`, `flag` emoji, `region`, `capital`, `hint` (kid-friendly, no country name in it), `fact` (one short fun fact), plus the paths from step 3. Framing choices to decide per country, matching the existing style: include or exclude far-flung territories (Norway ships without Svalbard, France is metropolitan + Corsica, Spain includes the Balearics, USA outline is contiguous with Alaska/Hawaii only on the world map).
+5. **Record the three voice clips** in the same voice as the rest: `assets/names/<CODE>.mp3` (country name), `assets/hints/<CODE>.mp3` (hint text), `assets/facts/<CODE>.mp3` ("Capital: <capital>. <fact>"). Spell out numbers for speech.
+6. **Verify**: render a contact sheet of all outlines and eyeball the new shape against a real map; play a round where the new country is the answer and one where it's a wrong option; check the world-map glow and zoom land on the right place; confirm all three clips play; check phone viewport fit. Wrong-answer options are drawn from the same pool, so a bigger pool automatically makes rounds more varied. If the pool grows a lot, consider grouping options by region so distractors stay plausible for kids.
